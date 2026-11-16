@@ -1,10 +1,10 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using System.Windows;
 
 namespace CS331_FinalProject.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/users")]
     public class ProjectController : ControllerBase
     {
         private readonly DatabaseConnection _dbConnection;
@@ -14,58 +14,111 @@ namespace CS331_FinalProject.Controllers
             _dbConnection = dbConnection;
         }
 
-        [HttpPost(Name = "CreateUser")]
-        public ActionResult CreateUser([FromBody] UserInfo user)
+        [HttpPost]
+        public ActionResult CreateUser([FromBody] CreateUserRequest request)
         {
-            var userExists = _dbConnection.Find<UserInfo>(user.Username.Trim().ToLower()) != null;
-            var emailIsUsed = _dbConnection.Find<UserInfo>(user.Email.Trim().ToLower()) != null;
-            if (userExists || emailIsUsed) //Ensures username is unique
+            var username = request.Username.Trim().ToLowerInvariant();
+            var email = request.Email.Trim().ToLowerInvariant();
+            var securityAnswer = request.SecurityQuestionAnswer.Trim().ToLowerInvariant();
+            var userExists = _dbConnection.Users.Any(user => user.Username == username);
+            var emailIsUsed = _dbConnection.Users.Any(user => user.Email == email);
+
+            if (userExists || emailIsUsed)
             {
-                var responseError = userExists ? "username" : "email address";
-                return Conflict($"A user with this {responseError} already exists.");
+                var duplicateField = userExists ? "username" : "email address";
+                return Conflict($"A user with this {duplicateField} already exists.");
             }
-            var cleansedUser = new UserInfo(user.Username.Trim().ToLower(), user.Password, user.Email.Trim().ToLower(), user.SecurityQuestionAnswer.Trim(), 0);
-            _dbConnection.Add(cleansedUser);
+
+            var hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password);
+            _dbConnection.Users.Add(new UserInfo(
+                username,
+                hashedPassword,
+                email,
+                securityAnswer,
+                0));
             _dbConnection.SaveChanges();
+
             return NoContent();
         }
 
-        [HttpPost(Name = "Login")]
-        public ActionResult<int> Login([FromBody] string username, [FromBody] string password)
+        [HttpPost("login")]
+        public ActionResult<int> Login([FromBody] LoginRequest request)
         {
-            var user = _dbConnection.Users.FirstOrDefault(u => u.Username == username);
-            if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.Password))
+            var username = request.Username.Trim().ToLowerInvariant();
+            var user = _dbConnection.Users.Find(username);
+            if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.Password))
             {
-                return Unauthorized();
+                return Unauthorized("Incorrect username or password.");
             }
+
             return Ok(user.CookieCount);
         }
 
-        [HttpPost(Name = "ResetPassword")]
-        public ActionResult ResetPassword([FromBody] string username, [FromBody] string securityAnswer, [FromBody] string password)
+        [HttpPost("password-reset")]
+        public ActionResult ResetPassword([FromBody] PasswordResetRequest request)
         {
-            var dbEntry = _dbConnection.Find<UserInfo>(username.Trim().ToLower());
-            if (dbEntry != null && dbEntry.SecurityQuestionAnswer.Equals(securityAnswer.Trim().ToLower()))
-            {
-                var encryptedPassword = BCrypt.Net.BCrypt.HashPassword(password);
-                _dbConnection.Remove(dbEntry);
-                _dbConnection.Add(new UserInfo(dbEntry.Username, encryptedPassword, dbEntry.Email, dbEntry.SecurityQuestionAnswer, dbEntry.CookieCount));
-                _dbConnection.SaveChanges();
-                return Ok();
-            }
-            return Unauthorized("Username or security question answer was incorrect.");
-        }
+            var username = request.Username.Trim().ToLowerInvariant();
+            var securityAnswer = request.SecurityQuestionAnswer.Trim().ToLowerInvariant();
+            var user = _dbConnection.Users.Find(username);
 
-        [HttpPost(Name = "DeleteAccount")]
-        public ActionResult DeleteAccount([FromBody] string username)
-        {
-            var dbEntry = _dbConnection.Find<UserInfo>(username.Trim().ToLower());
-            if (dbEntry != null) // If account doesn't exist it's already 'deleted'
+            if (user == null || user.SecurityQuestionAnswer != securityAnswer)
             {
-                _dbConnection.Remove(dbEntry);
-                _dbConnection.SaveChanges();
+                return Unauthorized("Username or security question answer was incorrect.");
             }
+
+            user.Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
+            _dbConnection.SaveChanges();
+
             return Ok();
         }
+
+        [HttpDelete("{username}")]
+        public ActionResult DeleteAccount(string username)
+        {
+            var user = _dbConnection.Users.Find(username.Trim().ToLowerInvariant());
+            if (user != null)
+            {
+                _dbConnection.Users.Remove(user);
+                _dbConnection.SaveChanges();
+            }
+
+            return Ok();
+        }
+    }
+
+    public sealed class CreateUserRequest
+    {
+        [Required]
+        public string Username { get; set; } = string.Empty;
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
+
+        [Required, EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public string SecurityQuestionAnswer { get; set; } = string.Empty;
+    }
+
+    public sealed class LoginRequest
+    {
+        [Required]
+        public string Username { get; set; } = string.Empty;
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
+    }
+
+    public sealed class PasswordResetRequest
+    {
+        [Required]
+        public string Username { get; set; } = string.Empty;
+
+        [Required]
+        public string SecurityQuestionAnswer { get; set; } = string.Empty;
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
     }
 }

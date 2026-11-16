@@ -1,6 +1,31 @@
 @CS331_FinalProject_HostAddress = http://localhost:5059
 
-GET {{CS331_FinalProject_HostAddress}}/weatherforecast/
-Accept: application/json
+### Create an account
+POST {{CS331_FinalProject_HostAddress}}/api/users
+Content-Type: application/json
 
-###
+{
+  "username": "sample-user",
+  "email": "sample-user@example.com",
+  "password": "replace-with-a-password",
+  "securityQuestionAnswer": "sample-answer"
+}
+
+### Log in
+POST {{CS331_FinalProject_HostAddress}}/api/users/login
+Content-Type: application/json
+
+{
+  "username": "sample-user",
+  "password": "replace-with-a-password"
+}
+
+### Reset a password
+POST {{CS331_FinalProject_HostAddress}}/api/users/password-reset
+Content-Type: application/json
+
+{
+  "username": "sample-user",
+  "securityQuestionAnswer": "sample-answer",
+  "password": "replace-with-a-new-password"
+}

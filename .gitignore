@@ -2,3 +2,6 @@ node_modules/
 */.vs
 */obj
 */bin
+CS331_FinalProject/users.db
+CS331_FinalProject/users.db-shm
+CS331_FinalProject/users.db-wal
