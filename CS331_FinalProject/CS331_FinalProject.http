@@ -1,0 +1,6 @@
+@CS331_FinalProject_HostAddress = http://localhost:5059
+
+GET {{CS331_FinalProject_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
