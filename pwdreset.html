@@ -9,19 +9,15 @@
     <body>
         <main>
             <h1>Reset Your Password</h1>
-            <form action="/reset" method="post">
+            <form id="reset-form">
                 <h4>Answer Security Questions</h4>
                 <div class="field">
                     <label for="username">Username</label>
                     <input type="text" id="username" name="username" required>
                 </div>
                 <div class="field">
-                    <label for="question1">In what city were you born?</label>
-                    <input type="text" id="question1" name="question1" required>
-                </div>
-                <div class="field">
-                    <label for="question2">What was the name of your first school?</label>
-                    <input type="text" id="question2" name="question2" required>
+                    <label for="securityQuestionAnswer">In what city were you born?</label>
+                    <input type="text" id="securityQuestionAnswer" name="securityQuestionAnswer" required>
                 </div>
                 <div class="field">
                     <label for="password">New Password</label>
@@ -29,6 +25,9 @@
                 </div>
                 <button type="submit">Reset Password</button>
             </form>
+            <p id="form-message" role="status" aria-live="polite"></p>
+            <p><a href="index.html">Return to login</a>.</p>
         </main>
+        <script src="app.js" defer></script>
     </body>
 </html>

@@ -9,7 +9,7 @@
   <body>
     <main>
         <h1>Log In</h1>
-        <form action="/login" method="post">
+        <form id="login-form">
           <div class="field">
             <label for="username">Username</label>
             <input type="text" id="username" name="username" required>
@@ -20,9 +20,10 @@
           </div>
           <button type="submit">Sign In</button>
         </form>
+        <p id="form-message" role="status" aria-live="polite"></p>
         <p>Don't have an account? <a href="signup.html">Register here</a>.</p>
         <p>Forgot Password? <a href="pwdreset.html">Reset password</a>.</p>
     </main>
-    <script src="app.js"></script>
+    <script src="app.js" defer></script>
   </body>
 </html>

@@ -1,26 +1,30 @@
-## Password Authentication Lab Project
-Provided is the source code to a simple web application that has full user signup and login functionality. Features include registeration for an account using a username, password, and two security questions, logging into a registered account using username and password, and resetting a forgotten password using security questions. There is also a welcome page for if you login successfully.
+# Password Authentication Lab
 
-## How To Use
-Step 1: Install and Check version of NodeJS and NPM  
-$ node --version [should be v22 or higher]  
-npm --version
+This application uses an ASP.NET Core API for account creation, login, and password resets. The Node.js server only serves the static frontend.
 
-Step 2: Install bcryptjs
-$ npm install bcryptjs
+## Requirements
 
-Step 3: Install dependencies and start the server  
-$ npm ci  
-npm start
+- Node.js 22
+- .NET 10 SDK
 
-This will start a server on localhost:3310 in your web browser.
+## Run the application
 
-Step 4: Explore website
-If you want to stop the server press (control + c)
+1. Start the C# API in a terminal:
 
-## Optional Notes
-The database is persistant in this project meaning that if you create an account  
-which gets stored in the database, then stop the server and start it up again,  
-the previous account will still exist. I have built a custom tool to wipe the database  
-in the case that you want to wipe the accounts that exist.
-: $ npm run clear-db
+   ```powershell
+   cd CS331_FinalProject
+   dotnet run --launch-profile http
+   ```
+
+   The API listens at `http://localhost:5059`.
+
+2. In a second terminal, start the frontend:
+
+   ```powershell
+   npm ci
+   npm start
+   ```
+
+3. Open `http://localhost:3310`.
+
+The API creates its SQLite database (`users.db`) on first startup.
