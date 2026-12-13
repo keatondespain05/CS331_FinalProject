@@ -9,6 +9,7 @@ const publicFiles = new Set([
     "/pwdreset.html",
     "/home.html",
     "/app.js",
+    "/game.js",
     "/style.css"
 ]);
 

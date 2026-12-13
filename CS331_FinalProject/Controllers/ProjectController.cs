@@ -1,3 +1,7 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 
@@ -42,7 +46,7 @@ namespace CS331_FinalProject.Controllers
         }
 
         [HttpPost("login")]
-        public ActionResult<int> Login([FromBody] LoginRequest request)
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             var username = request.Username.Trim().ToLowerInvariant();
             var user = _dbConnection.Users.Find(username);
@@ -51,7 +55,21 @@ namespace CS331_FinalProject.Controllers
                 return Unauthorized("Incorrect username or password.");
             }
 
-            return Ok(user.CookieCount);
+            var identity = new ClaimsIdentity(new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Username),
+                new Claim(ClaimTypes.Name, user.Username)
+            }, CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true });
+            return Ok(new { username = user.Username });
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return NoContent();
         }
 
         [HttpPost("password-reset")]
@@ -72,9 +90,12 @@ namespace CS331_FinalProject.Controllers
             return Ok();
         }
 
+        [Authorize]
         [HttpDelete("{username}")]
         public ActionResult DeleteAccount(string username)
         {
+            if (username.Trim().ToLowerInvariant() != User.FindFirstValue(ClaimTypes.NameIdentifier))
+                return Forbid();
             var user = _dbConnection.Users.Find(username.Trim().ToLowerInvariant());
             if (user != null)
             {

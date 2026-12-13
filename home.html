@@ -1,15 +1,50 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome</title>
-    <link rel="stylesheet" href="./style.css">
-  </head>
-  <body>
-    <main>
-        <h1>Welcome!</h1>
-    </main>
-    <script src="app.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clicker Game</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body class="game-page">
+  <main class="game-card">
+    <nav class="account-bar" aria-label="Account">
+      <span>Playing as <strong id="player-name">…</strong></span>
+      <button id="logout-button" class="text-button" type="button" disabled>Log out</button>
+    </nav>
+    <h1>Clicker Game</h1>
+    <p id="game-message" class="save-status" role="status" aria-live="polite">Loading your progress…</p>
+    <button id="retry-button" class="text-button" type="button" hidden>Try again</button>
+    <section class="play-area" aria-label="Your game">
+      <p class="score">Score: <strong id="score">0</strong></p>
+      <div class="stats">
+        <p><abbr title="Points per click">CPC</abbr>: <strong id="cpc">1</strong></p>
+        <p><abbr title="Points per second">CPS</abbr>: <strong id="cps">0.0</strong></p>
+      </div>
+      <button id="click-button" class="click-button" type="button" disabled>Click Me!</button>
+    </section>
+    <section class="upgrades" aria-labelledby="upgrades-title">
+      <h2 id="upgrades-title">Upgrades</h2>
+      <article class="upgrade">
+        <div>
+          <h3>Auto Clicker</h3>
+          <p class="upgrade-description">+1 point per second</p>
+          <p>Cost: <span id="auto-cost">10</span></p>
+          <p>Owned: <span id="auto-owned">0</span></p>
+        </div>
+        <button id="buy-auto" class="buy-button" type="button" aria-label="Buy Auto Clicker" disabled>Buy</button>
+      </article>
+      <article class="upgrade">
+        <div>
+          <h3>God Click (+10 per click)</h3>
+          <p>Cost: <span id="god-cost">50</span></p>
+          <p>Owned: <span id="god-owned">0</span></p>
+        </div>
+        <button id="buy-god" class="buy-button" type="button" aria-label="Buy God Click" disabled>Buy</button>
+      </article>
+      <p class="game-note">Your progress saves automatically. Auto clickers keep earning while you’re away.</p>
+    </section>
+  </main>
+</body>
 </html>

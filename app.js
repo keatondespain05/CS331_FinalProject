@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:5059/api/users";
+const API_BASE_URL = `http://${window.location.hostname}:5059/api/users`;
 
 function getErrorMessage(response, body) {
     if (!body) {
@@ -29,6 +29,7 @@ function getErrorMessage(response, body) {
 async function postJson(endpoint, values) {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values)
     });

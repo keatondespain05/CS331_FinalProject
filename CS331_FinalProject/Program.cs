@@ -1,52 +1,53 @@
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
 
-namespace CS331_FinalProject
+namespace CS331_FinalProject;
+
+public class Program
 {
-    public class Program
+    public static void Main(string[] args)
     {
-        public static void Main(string[] args)
-        {
-            var builder = WebApplication.CreateBuilder(args);
-
-            // Add services to the container.
-
-            builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
-            builder.Services.AddScoped<DatabaseConnection>();
-            builder.Services.AddCors(options =>
+        var builder = WebApplication.CreateBuilder(args);
+        builder.Services.AddControllers();
+        builder.Services.AddOpenApi();
+        builder.Services.AddDbContext<DatabaseConnection>(options => options.UseSqlite(
+            builder.Configuration.GetConnectionString("Users") ??
+            $"Data Source={Path.Combine(builder.Environment.ContentRootPath, "users.db")}"));
+        builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(options =>
             {
-                options.AddPolicy("Frontend", policy =>
+                options.Cookie.Name = "Clicker.Session";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                options.ExpireTimeSpan = TimeSpan.FromDays(7);
+                options.SlidingExpiration = true;
+                options.Events.OnRedirectToLogin = context =>
                 {
-                    policy
-                        .WithOrigins("http://localhost:3310", "http://127.0.0.1:3310")
-                        .AllowAnyHeader()
-                        .AllowAnyMethod();
-                });
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                };
+                options.Events.OnRedirectToAccessDenied = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                };
             });
+        builder.Services.AddAuthorization();
+        builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => policy
+            .WithOrigins("http://localhost:3310", "http://127.0.0.1:3310")
+            .AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
-            var app = builder.Build();
-
-            using (var scope = app.Services.CreateScope())
-            {
-                var database = scope.ServiceProvider.GetRequiredService<DatabaseConnection>();
-                database.Database.EnsureCreated();
-            }
-
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
-            {
-                app.MapOpenApi();
-            }
-
-            app.UseHttpsRedirection();
-
-            app.UseCors("Frontend");
-            app.UseAuthorization();
-
-
-            app.MapControllers();
-
-            app.Run();
+        var app = builder.Build();
+        using (var scope = app.Services.CreateScope())
+        {
+            scope.ServiceProvider.GetRequiredService<DatabaseConnection>().Initialize();
         }
+        if (app.Environment.IsDevelopment()) app.MapOpenApi();
+        app.UseCors("Frontend");
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.MapControllers();
+        app.Run();
     }
 }
