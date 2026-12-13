@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Threading.RateLimiting;
+using CS331_FinalProject.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
 namespace CS331_FinalProject;
@@ -10,6 +12,19 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddControllers();
         builder.Services.AddOpenApi();
+        builder.Services.AddHttpClient<PasswordAdviceService>(client => client.Timeout = TimeSpan.FromSeconds(12));
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy("password-analysis", context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 6,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                }));
+        });
         builder.Services.AddDbContext<DatabaseConnection>(options => options.UseSqlite(
             builder.Configuration.GetConnectionString("Users") ??
             $"Data Source={Path.Combine(builder.Environment.ContentRootPath, "users.db")}"));
@@ -45,6 +60,7 @@ public class Program
         }
         if (app.Environment.IsDevelopment()) app.MapOpenApi();
         app.UseCors("Frontend");
+        app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapControllers();

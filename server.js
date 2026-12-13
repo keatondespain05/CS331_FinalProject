@@ -10,11 +10,17 @@ const publicFiles = new Set([
     "/home.html",
     "/app.js",
     "/game.js",
+    "/password-strength.js",
+    "/password-analysis.js",
     "/style.css"
 ]);
 
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
+});
+
+app.get("/password-estimator.js", (req, res) => {
+    res.sendFile(require.resolve("zxcvbn/dist/zxcvbn.js"));
 });
 
 app.use((req, res, next) => {

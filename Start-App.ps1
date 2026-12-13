@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
 # Prefer this application's Node.js 22 installation over other system versions.
@@ -17,7 +17,8 @@ foreach ($port in @(3310, 5059)) {
         throw "Port $port is already in use. Stop the existing server before starting this application."
     }
 }
-if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'node_modules\express\package.json'))) {
+if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'node_modules\express\package.json')) -or
+    -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'node_modules\zxcvbn\dist\zxcvbn.js'))) {
     & (Join-Path (Split-Path -Parent $nodeExe) 'npm.cmd') ci
     if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed.' }
 }

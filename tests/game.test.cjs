@@ -1,4 +1,4 @@
-﻿const { test } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const { mkdtempSync, rmSync } = require('node:fs');
@@ -21,7 +21,7 @@ test('account-linked clicker game', async t => {
     let logs = '';
     const apiDirectory = path.resolve(__dirname, '../CS331_FinalProject');
     async function start() {
-        server = spawn(path.join(apiDirectory, 'bin/Debug/net10.0/CS331_FinalProject.exe'), [], {
+        server = spawn('dotnet', [path.join(apiDirectory, 'bin/Debug/net10.0/CS331_FinalProject.dll')], {
             cwd: apiDirectory,
             env: { ...process.env, ASPNETCORE_URLS: `http://127.0.0.1:${port}`,
                 ConnectionStrings__Users: `Data Source=${dbPath}`, Logging__LogLevel__Default: 'Warning' },
